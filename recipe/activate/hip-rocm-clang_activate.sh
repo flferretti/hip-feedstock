@@ -1,5 +1,11 @@
 export HIPCXX_CONDA_BACKUP=${HIPCXX:-}
-export HIPCXX=$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-clang
+export HIPCXX=$CONDA_PREFIX/bin/x86_64-conda-linux-gnu-clang++
+
+# libhsa-runtime64.so.1 (rocr-runtime) requires glibc >= 2.27 (memfd_create).
+# When building against sysroot_linux-64 2.17, CMake's HIP compiler ID probe
+# ignores LDFLAGS, so pass -Wl,--allow-shlib-undefined via HIPFLAGS.
+export HIPFLAGS_CONDA_BACKUP="${HIPFLAGS:-}"
+export HIPFLAGS="--start-no-unused-arguments -Wl,--allow-shlib-undefined --end-no-unused-arguments${HIPFLAGS:+ ${HIPFLAGS}}"
 
 # Default ROCm GPU targets used by conda-forge packages.
 # The list is given by the official architectures supported by ROCm 7.2.4, see:

@@ -29,7 +29,7 @@ source:
       - 0003-hipcc-path.diff
 
 build:
-  number: 3
+  number: 4
   skip: true  # [not linux]
 
 requirements:
@@ -176,11 +176,13 @@ outputs:
       commands:
         - cmake-package-check hip --targets hip::host hip::device
         - cmake -B./test/test_cmake_enable_hip_build -S./test/test_cmake_enable_hip -GNinja
-        - hipcc --offload-arch=gfx942 ./test/test_cmake_enable_hip/main_hip_smoke_test.hip
+        - cmake --build ./test/test_cmake_enable_hip_build
+        - hipcc --offload-arch=gfx942 ./test/test_cmake_enable_hip/main_hip_smoke_test.hip $LDFLAGS
         - $HIPCXX --version
       requires:
         - cmake-package-check
         - {{ compiler('c') }}
+        - {{ stdlib("c") }}
         - {{ compiler('cxx') }}
         - cmake
         - ninja
@@ -196,10 +198,12 @@ outputs:
       commands:
         - cmake-package-check hip --targets hip::host hip::device
         - cmake -B./test/test_cmake_enable_hip_build -S./test/test_cmake_enable_hip -GNinja
-        - hipcc --offload-arch=gfx942 ./test/test_cmake_enable_hip/main_hip_smoke_test.hip
+        - cmake --build ./test/test_cmake_enable_hip_build
+        - hipcc --offload-arch=gfx942 ./test/test_cmake_enable_hip/main_hip_smoke_test.hip $LDFLAGS
       requires:
         - cmake-package-check
         - {{ compiler('c') }}
+        - {{ stdlib("c") }}
         - {{ compiler('cxx') }}
         - cmake
         - ninja
