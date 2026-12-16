@@ -131,8 +131,10 @@ outputs:
         - {{ compiler('cxx') }}
       host:
         - {{ pin_subpackage("hip-devel", exact=True) }}
+        - {{ c_stdlib }}_{{ target_platform }} {{ c_stdlib_version }}  # [linux]
       run:
         - {{ pin_subpackage("hip-devel", exact=True) }}
+        - {{ pin_compatible(c_stdlib ~ "_" ~ target_platform) }}  # [linux]
         - clang {{ llvm_major_version }}.*
         - clangxx {{ llvm_major_version }}.*
         - llvm-tools {{ llvm_major_version }}.*
@@ -177,7 +179,7 @@ outputs:
         - cmake-package-check hip --targets hip::host hip::device
         - cmake -B./test/test_cmake_enable_hip_build -S./test/test_cmake_enable_hip -GNinja
         - cmake --build ./test/test_cmake_enable_hip_build
-        - hipcc --offload-arch=gfx942 ./test/test_cmake_enable_hip/main_hip_smoke_test.hip $LDFLAGS
+        - hipcc --offload-arch=gfx942 ./test/test_cmake_enable_hip/main_hip_smoke_test.hip
         - $HIPCXX --version
       requires:
         - cmake-package-check
@@ -199,7 +201,7 @@ outputs:
         - cmake-package-check hip --targets hip::host hip::device
         - cmake -B./test/test_cmake_enable_hip_build -S./test/test_cmake_enable_hip -GNinja
         - cmake --build ./test/test_cmake_enable_hip_build
-        - hipcc --offload-arch=gfx942 ./test/test_cmake_enable_hip/main_hip_smoke_test.hip $LDFLAGS
+        - hipcc --offload-arch=gfx942 ./test/test_cmake_enable_hip/main_hip_smoke_test.hip
       requires:
         - cmake-package-check
         - {{ compiler('c') }}
